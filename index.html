@@ -14,6 +14,7 @@
     <meta name="google-site-verification" content="Llbog-6YmAllrLop-k6yb0C1TociIwTIIT57_4Lidp0" />
     <meta name="msvalidate.01" content="3987B4D7D37EBC20A8CCC1C581F37728" />
 
+
     <!-- Open Graph (Facebook, WhatsApp, LinkedIn previews) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Ghost Racer" />
@@ -29,9 +30,7 @@
     <meta name="twitter:title" content="Ghost Racer – Free Typing Speed Race Game" />
     <meta name="twitter:description" content="Race your own ghost or up to six friends live. Type faster and climb the leaderboard." />
     <meta name="twitter:image" content="https://playghostracer.vercel.app/og-image.png" />
-    
 
-    <!-- Icons -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <!-- Structured data: tells Google this is a free web game -->
@@ -51,17 +50,18 @@
     }
     </script>
 
-    <!-- Speed: start loading the background and fonts early -->
     <link rel="preload" href="/bg-race.webp" as="image" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:ital,wght@0,500;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
-
-    <title>Ghost Racer</title>
   </head>
   <body>
+    <!-- Plain HTML for crawlers that don't run JavaScript. React replaces it on load. -->
+    <div id="root">
+      <h1 style="font-family:sans-serif;color:#0b1f3a;padding:20px;margin:0">Ghost Racer – Free Typing Speed Race Game</h1>
+      <p style="font-family:sans-serif;color:#0b1f3a;padding:0 20px">Race your own ghost to beat your best WPM, or race up to six friends live.</p>
+    </div>
     <noscript>Ghost Racer is a free typing speed game. Please enable JavaScript to play.</noscript>
-    <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
