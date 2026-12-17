@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase.js";
 import { rowsFor, put, remove } from "../lib/rooms.js";
@@ -14,6 +14,7 @@ import Popup from "../components/Popup.jsx";
 import Sizes from "../components/Sizes.jsx";
 
 const ME = Math.random().toString(36).slice(2, 10);
+const SEND_EVERY_MS = 250;
 
 export default function Online({ name }) {
   const { code } = useParams();
@@ -114,6 +115,7 @@ function Room({ code, name }) {
   const [size, setSize] = useState("medium");
   const { busy, message, setMessage, run } = useRunner();
 
+  // Full load, used once when joining
   const load = useCallback(async () => {
     const rows = await rowsFor(code);
     let r = null;
@@ -127,14 +129,16 @@ function Room({ code, name }) {
     if (!r) setMessage("No race found with that code.");
   }, [code]);
 
-  // Join on open, then listen for changes
+  // Join on open, then apply live changes directly (no full reload)
   useEffect(() => {
     let active = true;
     let channel = null;
+    const roomPath = `rooms/${code}`;
+
     (async () => {
       try {
         const rows = await rowsFor(code);
-        const r = rows.find((x) => x.path === `rooms/${code}`);
+        const r = rows.find((x) => x.path === roomPath);
         if (!r) return setMessage("No race found with that code.");
 
         const others = rows.filter((x) => x.path.includes("/players/") && !x.path.endsWith(`/${ME}`));
@@ -144,7 +148,7 @@ function Room({ code, name }) {
 
         const used = others.map((x) => x.data.color);
         const col = used.includes(color) ? [0, 1, 2, 3, 4, 5].find((i) => !used.includes(i)) : color;
-        await put(`rooms/${code}/players/${ME}`, {
+        await put(`${roomPath}/players/${ME}`, {
           name,
           color: col,
           joined: Date.now(),
@@ -158,14 +162,32 @@ function Room({ code, name }) {
           .channel(`race-${code}-${ME}`)
           .on("postgres_changes", { event: "*", schema: "public", table: "docs" }, (e) => {
             const path = e.new?.path || e.old?.path || "";
-            if (path.startsWith(`rooms/${code}`)) load().catch(() => {});
+            if (path !== roomPath && !path.startsWith(roomPath + "/")) return;
+
+            if (path === roomPath) {
+              if (e.new?.data) setRoom(e.new.data);
+              return;
+            }
+
+            const id = path.split("/").pop();
+            if (e.eventType === "DELETE") {
+              setPlayers((prev) => {
+                const next = { ...prev };
+                delete next[id];
+                return next;
+              });
+            } else if (e.new?.data) {
+              setPlayers((prev) => ({ ...prev, [id]: e.new.data }));
+            }
           })
           .subscribe();
+
         await load();
       } catch {
         if (active) setMessage("Could not join. Check your connection and try again.");
       }
     })();
+
     return () => {
       active = false;
       if (channel) supabase.removeChannel(channel);
@@ -263,14 +285,32 @@ function OnlineRace({ code, room, list, me, isHost, onBack, onLeave }) {
   const total = text.length || 1;
   const base = me ?? { name: "Racer", color: 0, joined: Date.now() };
 
-  const typer = useTyper(text, (p) => {
-    put(`rooms/${code}/players/${ME}`, {
+  // Send progress at most about four times a second. The finish is always sent at once.
+  const sender = useRef({ last: 0, timer: null, data: null });
+
+  const sendProgress = (p) => {
+    const s = sender.current;
+    s.data = {
       ...base,
       pos: p.typed,
       time: p.done ? p.elapsedMs : 0,
       round: room.round,
-    }).catch(() => {});
-  });
+    };
+    const write = () => {
+      s.last = Date.now();
+      s.timer = null;
+      put(`rooms/${code}/players/${ME}`, s.data).catch(() => {});
+    };
+    if (p.done) {
+      clearTimeout(s.timer);
+      return write();
+    }
+    const wait = SEND_EVERY_MS - (Date.now() - s.last);
+    if (wait <= 0) write();
+    else if (!s.timer) s.timer = setTimeout(write, wait);
+  };
+
+  const typer = useTyper(text, sendProgress);
 
   // My live progress comes from typing. Others' come from the database, for this round only.
   const progressOf = (id, p) => {

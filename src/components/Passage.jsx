@@ -1,12 +1,13 @@
-import { useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 
 const MIN_PX = 12;
 const MAX_PX = 36;
 
-export default function Passage({ text, typed }) {
+function Passage({ text, typed }) {
   const box = useRef(null);
 
-  // Find the largest font size where every word still fits inside the box
+  // Find the largest font size where the whole passage fits the box.
+  // Runs only when the text changes, not on every keystroke.
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -37,13 +38,18 @@ export default function Passage({ text, typed }) {
     return () => ro.disconnect();
   }, [text]);
 
-  const cls = (i) => (i < typed ? "done" : i === typed ? "current" : "");
+  // Three text nodes instead of one span per letter
+  const done = text.slice(0, typed);
+  const current = text.charAt(typed);
+  const rest = text.slice(typed + 1);
 
   return (
     <div className="passage" ref={box}>
-      {[...text].map((ch, i) => (
-        <span key={i} className={cls(i)}>{ch}</span>
-      ))}
+      <span className="done">{done}</span>
+      <span className="current">{current}</span>
+      <span>{rest}</span>
     </div>
   );
 }
+
+export default memo(Passage);
