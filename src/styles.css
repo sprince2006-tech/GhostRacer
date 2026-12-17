@@ -728,3 +728,16 @@ body::before {
 }
 .board .rank { font-family: var(--display); color: var(--red); }
 .board .bscore { font-weight: 800; }
+
+/* ===== Performance: lighter background, no fixed-attachment repaints ===== */
+body {
+  background-color: #7fd0ff;
+  background-image: url("/bg-race.webp");
+  background-position: 70% center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+}
+@media (max-width: 760px) {
+  body { background-position: 62% center; }
+}
