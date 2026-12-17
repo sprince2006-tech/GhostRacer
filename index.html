@@ -3,16 +3,62 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Ghost Racer: a typing race against your own ghost, or live with friends." />
+
+    <title>Ghost Racer – Free Typing Speed Race Game</title>
+    <meta name="description" content="Ghost Racer is a free typing game. Race your own ghost to beat your best WPM, or race up to six friends live in one room." />
+    <meta name="keywords" content="typing game, typing race, typing test, improve typing speed, WPM test, online typing game, multiplayer typing game" />
+    <meta name="author" content="Ghost Racer" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0b1f3a" />
+    <link rel="canonical" href="https://playghostracer.vercel.app/" />
+
+    <!-- Open Graph (Facebook, WhatsApp, LinkedIn previews) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ghost Racer" />
+    <meta property="og:title" content="Ghost Racer – Free Typing Speed Race Game" />
+    <meta property="og:description" content="Race your own ghost or up to six friends live. Type faster, track your WPM, and climb the leaderboard." />
+    <meta property="og:url" content="https://playghostracer.vercel.app/" />
+    <meta property="og:image" content="https://playghostracer.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ghost Racer – Free Typing Speed Race Game" />
+    <meta name="twitter:description" content="Race your own ghost or up to six friends live. Type faster and climb the leaderboard." />
+    <meta name="twitter:image" content="https://playghostracer.vercel.app/og-image.png" />
+    <meta name="google-site-verification" content="Llbog-6YmAllrLop-k6yb0C1TociIwTIIT57_4Lidp0" />
+
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Structured data: tells Google this is a free web game -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Ghost Racer",
+      "url": "https://playghostracer.vercel.app/",
+      "description": "A free typing speed game. Race your own ghost to beat your best WPM, or race up to six friends live.",
+      "genre": ["Typing", "Racing", "Educational"],
+      "gamePlatform": "Web browser",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "playMode": ["SinglePlayer", "MultiPlayer"],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+    </script>
+
+    <!-- Speed: start loading the background and fonts early -->
+    <link rel="preload" href="/bg-race.webp" as="image" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:ital,wght@0,500;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
-    <link rel="preload" href="/bg-race.webp" as="image" fetchpriority="high" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
     <title>Ghost Racer</title>
-    
   </head>
   <body>
+    <noscript>Ghost Racer is a free typing speed game. Please enable JavaScript to play.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

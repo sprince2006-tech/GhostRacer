@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /online/
+
+Sitemap: https://playghostracer.vercel.app/sitemap.xml
