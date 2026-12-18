@@ -367,7 +367,7 @@ function OnlineRace({ code, room, list, me, isHost, onBack, onLeave }) {
           title={`${winner.p.name} wins!`}
           actions={
             <>
-              {isHost && <button className="btn primary" onClick={onBack}>Back to lobby</button>}
+              <button className="btn primary" onClick={onBack}>Back to lobby</button>
               <button className="btn" onClick={onLeave}>Leave</button>
             </>
           }
